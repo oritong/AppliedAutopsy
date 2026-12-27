@@ -3,9 +3,7 @@ package com.oritong.appliedautopsy.client.ui;
 import appeng.client.gui.AEBaseScreen;
 import appeng.client.gui.me.crafting.CraftingCPUScreen;
 import appeng.menu.me.crafting.CraftingStatusEntry;
-import com.oritong.appliedautopsy.AppliedAutopsy;
 import com.oritong.appliedautopsy.api.AutopsyBridges;
-import com.oritong.appliedautopsy.api.AutopsyConfig;
 import com.oritong.appliedautopsy.api.AutopsyLangKeys;
 import com.oritong.appliedautopsy.api.AutopsyReport;
 import com.oritong.appliedautopsy.api.DiagnoseRequest;
@@ -13,13 +11,7 @@ import com.oritong.appliedautopsy.network.AutopsyNetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
@@ -36,16 +28,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * input priority (ESC-first dismissal, mouse capture, Shift+Left-Click targeted diagnosis,
  * and clean screen-close state resets).
  */
-@EventBusSubscriber(modid = AppliedAutopsy.MOD_ID, value = Dist.CLIENT)
 public final class AutopsyClientUi {
     private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
 
     private AutopsyClientUi() {
-    }
-
-    @SubscribeEvent
-    public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(AutopsyClientUi::register);
     }
 
     /**
@@ -88,16 +74,11 @@ public final class AutopsyClientUi {
     }
 
     /**
-     * Dispatches a diagnostic request to the server (or mock data provider when enabled).
+     * Dispatches a read-only diagnostic request to the server.
      */
     public static void requestDiagnose(int containerId, String targetKeyId, boolean forceRefresh) {
-        Minecraft mc = Minecraft.getInstance();
-        BlockPos mockAnchor = mc.player != null ? mc.player.blockPosition() : null;
-        ResourceLocation mockDim = mc.level != null ? mc.level.dimension().location() : null;
         AutopsyNetwork.requestDiagnose(
-            new DiagnoseRequest(containerId, targetKeyId != null ? targetKeyId : "", forceRefresh),
-            mockAnchor,
-            mockDim
+            new DiagnoseRequest(containerId, targetKeyId != null ? targetKeyId : "", forceRefresh)
         );
     }
 
@@ -164,15 +145,10 @@ public final class AutopsyClientUi {
         // Shift + Left-Click on a stagnant crafting slot opens targeted diagnosis
         if (event.getButton() == GLFW.GLFW_MOUSE_BUTTON_LEFT && Screen.hasShiftDown()) {
             CraftingStatusEntry entry = hook.appliedautopsy$findEntryAt(event.getMouseX(), event.getMouseY());
-            if (entry != null && entry.getWhat() != null) {
-                boolean stagnant = hook.appliedautopsy$getTracker().isStagnant(entry);
-                boolean mockActive = AutopsyConfig.enableMockClientData()
-                    && (entry.getActiveAmount() + entry.getPendingAmount() > 0L);
-                if (stagnant || mockActive) {
-                    String targetKeyId = StagnationTracker.serializeKey(entry.getWhat());
-                    hook.appliedautopsy$triggerDiagnose(targetKeyId, false);
-                    event.setCanceled(true);
-                }
+            if (entry != null && entry.getWhat() != null && hook.appliedautopsy$getTracker().isStagnant(entry)) {
+                String targetKeyId = StagnationTracker.serializeKey(entry.getWhat());
+                hook.appliedautopsy$triggerDiagnose(targetKeyId, false);
+                event.setCanceled(true);
             }
         }
     }

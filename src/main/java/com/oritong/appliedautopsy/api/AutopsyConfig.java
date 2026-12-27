@@ -55,14 +55,9 @@ public final class AutopsyConfig {
         return Math.max(0, get().serverCacheSeconds);
     }
 
-    public static boolean enableMockClientData() {
-        return get().enableMockClientData;
-    }
-
     public static final class Data {
         public int stagnationThresholdSeconds = 10;
         public int waypointTtlSeconds = 45;
         public int serverCacheSeconds = 2;
-        public boolean enableMockClientData = false;
     }
 }

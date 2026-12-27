@@ -9,7 +9,6 @@ import appeng.menu.me.crafting.CraftingCPUMenu;
 import appeng.menu.me.crafting.CraftingStatus;
 import appeng.menu.me.crafting.CraftingStatusEntry;
 import appeng.menu.me.crafting.CraftingStatusMenu;
-import com.oritong.appliedautopsy.api.AutopsyConfig;
 import com.oritong.appliedautopsy.client.ui.AutopsyClientUi;
 import com.oritong.appliedautopsy.client.ui.AutopsyCraftingScreenHook;
 import com.oritong.appliedautopsy.client.ui.AutopsyReportOverlay;
@@ -123,7 +122,7 @@ public abstract class CraftingCPUScreenMixin<T extends CraftingCPUMenu>
 
         if (this.appliedautopsy$scanButton != null) {
             boolean hasActiveJob = !this.getVisualEntries().isEmpty();
-            this.appliedautopsy$scanButton.active = hasActiveJob || AutopsyConfig.enableMockClientData();
+            this.appliedautopsy$scanButton.active = hasActiveJob;
         }
     }
 

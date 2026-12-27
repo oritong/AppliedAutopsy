@@ -8,10 +8,7 @@ import com.oritong.chocomocha_core.api.network.ChocoNetwork;
 import com.oritong.chocomocha_core.api.network.NetworkChannel;
 import com.oritong.chocomocha_core.api.network.PacketContext;
 import com.oritong.chocomocha_core.api.network.PacketDirection;
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -49,20 +46,10 @@ public final class AutopsyNetwork {
         channel = created;
     }
 
-    public static void requestDiagnose(DiagnoseRequest request) {
-        requestDiagnose(request, null, null);
-    }
-
     /**
-     * Dispatches a real read-only diagnosis request packet to the server.
-     * The optional anchor/dimension parameters are retained for source compatibility
-     * with existing client UI call sites and are ignored in production mode.
+     * Dispatches a read-only diagnosis request packet to the server.
      */
-    public static void requestDiagnose(
-        DiagnoseRequest request,
-        @Nullable BlockPos unusedAnchor,
-        @Nullable ResourceLocation unusedDimensionId
-    ) {
+    public static void requestDiagnose(DiagnoseRequest request) {
         Objects.requireNonNull(request, "request must not be null");
         requireChannel().sendToServer(new AutopsyDiagnoseRequestPacket(request));
     }

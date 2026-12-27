@@ -3,7 +3,6 @@ package com.oritong.appliedautopsy.client.ui;
 import appeng.client.gui.me.crafting.CraftingCPUScreen;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.oritong.appliedautopsy.api.AutopsyBridges;
-import com.oritong.appliedautopsy.api.AutopsyConfig;
 import com.oritong.appliedautopsy.api.AutopsyIconSpec;
 import com.oritong.appliedautopsy.api.AutopsyLangKeys;
 import com.oritong.appliedautopsy.api.AutopsyReport;
@@ -204,28 +203,9 @@ public final class AutopsyReportOverlay {
             tooltip = List.of(Component.translatable(AutopsyLangKeys.UI_REPORT_CLOSE));
         }
 
-        // Optional subtle mock badge when mock mode is active
-        int rightLimitX = closeBtnX - 4;
-        if (AutopsyConfig.enableMockClientData()) {
-            Component mockLabel = Component.translatable(AutopsyLangKeys.UI_REPORT_MOCK_BADGE);
-            int badgeW = font.width(mockLabel) + 6;
-            int badgeX = rightLimitX - badgeW;
-            int badgeY = cardY + PAD + 1;
-            guiGraphics.fill(badgeX, badgeY, badgeX + badgeW, badgeY + 11, AutopsyIconRenderer.COLOR_FLUIX_BG);
-            guiGraphics.drawString(
-                font,
-                mockLabel,
-                badgeX + 3,
-                badgeY + 2,
-                AutopsyIconRenderer.COLOR_FLUIX_TEXT,
-                false
-            );
-            rightLimitX = badgeX - 4;
-        }
-
         // Title & subtle sub-status line
         int titleX = cardX + PAD + 21;
-        int maxTitleW = Math.max(24, rightLimitX - titleX);
+        int maxTitleW = Math.max(24, (closeBtnX - 4) - titleX);
         Component fullTitle = resolveHeaderTitle();
         String clippedTitle = clipText(font, fullTitle.getString(), maxTitleW);
         guiGraphics.drawString(font, clippedTitle, titleX, cardY + PAD + 1, AutopsyIconRenderer.COLOR_TEXT_DARK, false);

@@ -106,8 +106,95 @@ class AutopsyDtoRoundTripTest {
 
     @Test
     void autopsyReportRoundTripPreservesFindingsAndFlags() {
-        AutopsyReport mock = MockAutopsyData.buildReport("ae2:logic_processor", new BlockPos(5, 65, -8), OVERWORLD);
-        AutopsyReport original = mock.withFromCache(true);
+        BlockPos origin = new BlockPos(5, 65, -8);
+        List<ProviderTargetFinding> findings = List.of(
+            new ProviderTargetFinding(
+                AutopsyCause.NO_POWER,
+                AutopsySeverity.ERROR,
+                AutopsyPhase.RETURN_PENDING,
+                OVERWORLD,
+                origin.offset(4, 1, -2),
+                Direction.EAST,
+                origin.offset(5, 1, -2),
+                "ae2:inscriber",
+                AutopsyCause.NO_POWER.titleKey(),
+                List.of(),
+                AutopsyCause.NO_POWER.detailKey(),
+                List.of("0", "1600"),
+                AutopsyCause.NO_POWER.defaultPriority()
+            ),
+            new ProviderTargetFinding(
+                AutopsyCause.OUTPUT_FULL,
+                AutopsySeverity.ERROR,
+                AutopsyPhase.RETURN_PENDING,
+                OVERWORLD,
+                origin.offset(4, 1, -1),
+                Direction.EAST,
+                origin.offset(5, 1, -1),
+                "minecraft:blast_furnace",
+                AutopsyCause.OUTPUT_FULL.titleKey(),
+                List.of(),
+                AutopsyCause.OUTPUT_FULL.detailKey(),
+                List.of("64"),
+                AutopsyCause.OUTPUT_FULL.defaultPriority()
+            ),
+            new ProviderTargetFinding(
+                AutopsyCause.CHUNK_UNLOADED,
+                AutopsySeverity.ERROR,
+                AutopsyPhase.PUSH_FAILED,
+                OVERWORLD,
+                origin.offset(180, 0, -96),
+                Direction.SOUTH,
+                origin.offset(180, 0, -95),
+                "minecraft:furnace",
+                AutopsyCause.CHUNK_UNLOADED.titleKey(),
+                List.of(),
+                AutopsyCause.CHUNK_UNLOADED.detailKey(),
+                List.of("11", "-6"),
+                AutopsyCause.CHUNK_UNLOADED.defaultPriority()
+            ),
+            new ProviderTargetFinding(
+                AutopsyCause.BLOCKING_MODE_STALLED,
+                AutopsySeverity.WARNING,
+                AutopsyPhase.PUSH_FAILED,
+                OVERWORLD,
+                origin.offset(-5, 0, 3),
+                Direction.NORTH,
+                origin.offset(-5, 0, 2),
+                "minecraft:crafter",
+                AutopsyCause.BLOCKING_MODE_STALLED.titleKey(),
+                List.of(),
+                AutopsyCause.BLOCKING_MODE_STALLED.detailKey(),
+                List.of("minecraft:redstone"),
+                AutopsyCause.BLOCKING_MODE_STALLED.defaultPriority()
+            ),
+            new ProviderTargetFinding(
+                AutopsyCause.WORKING_SLOW,
+                AutopsySeverity.OK,
+                AutopsyPhase.HEALTHY,
+                OVERWORLD,
+                origin.offset(-4, 0, 3),
+                Direction.NORTH,
+                origin.offset(-4, 0, 2),
+                "minecraft:smoker",
+                AutopsyCause.WORKING_SLOW.titleKey(),
+                List.of(),
+                AutopsyCause.WORKING_SLOW.detailKey(),
+                List.of("12"),
+                AutopsyCause.WORKING_SLOW.defaultPriority()
+            )
+        );
+        AutopsyReport original = new AutopsyReport(
+            "ae2:logic_processor",
+            "Logic Processor",
+            128L,
+            42L,
+            1_700_000_000_000L,
+            AutopsySeverity.ERROR,
+            new ParallelSummary(8, 3, 4, 1),
+            findings,
+            true
+        );
 
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         original.encode(buf);
