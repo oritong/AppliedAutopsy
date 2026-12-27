@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.oritong.appliedautopsy.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "accessor.CraftingCpuLogicAccessor",
+    "accessor.ExecutingCraftingJobAccessor",
+    "accessor.TaskProgressAccessor",
+    "accessor.PatternProviderLogicAccessor",
+    "accessor.CraftingCPUMenuAccessor"
+  ],
+  "client": [
+    "client.CraftingCPUScreenMixin",
+    "client.AbstractTableRendererMixin",
+    "client.CraftingStatusTableRendererMixin",
+    "client.AEBaseScreenTooltipMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
