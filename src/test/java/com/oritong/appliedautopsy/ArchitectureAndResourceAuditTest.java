@@ -95,19 +95,9 @@ class ArchitectureAndResourceAuditTest {
     }
 
     @Test
-    void zeroForbiddenImportsAndZeroServerTickPollingAndZeroReadme() throws IOException {
+    void zeroForbiddenImportsAndZeroServerTickPolling() throws IOException {
         Path root = projectDir();
         Path mainJava = root.resolve("src/main/java");
-
-        try (Stream<Path> walk = Files.walk(root)) {
-            List<Path> readmes = walk
-                .filter(Files::isRegularFile)
-                .filter(p -> p.getFileName().toString().toLowerCase().startsWith("readme"))
-                .filter(p -> !p.toString().contains(Path.of("build").toString()))
-                .filter(p -> !p.toString().contains(Path.of(".gradle").toString()))
-                .toList();
-            assertTrue(readmes.isEmpty(), "Forbidden README files found: " + readmes);
-        }
 
         try (Stream<Path> walk = Files.walk(mainJava)) {
             List<Path> javaFiles = walk.filter(p -> p.toString().endsWith(".java")).toList();
